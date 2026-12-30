@@ -1,22 +1,198 @@
-/* Styles communs : jeux (marche, vélo) et page d'accueil */
+:root {
+    --night: #1c1b2b;
+    --night-2: #262540;
+    --caramel: #d9a66a;
+    --caramel-soft: #ecc999;
+    --cream: #f7ecd9;
+    --espresso: #2b1a12;
+    --rose: #d9707a;
+    --ring: rgba(217, 166, 106, .35);
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+
+* { box-sizing: border-box; margin: 0; }
+  :root {
+  	padding-top: env(safe-area-inset-top, 0px);
+  	padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+
   html, body {
     margin: 0;
     height: 100%;
     background: #1d1d2b;
     display: flex;
+    min-height: 100%;
     align-items: center;
     justify-content: center;
     font-family: system-ui, sans-serif;
-    color: #fff;
+    color: #C79855;
     user-select: none;
+  }
+
+  body {
+  	background:
+      radial-gradient(circle at 50% -10%, #3a2e4a 0%, transparent 55%),
+      linear-gradient(180deg, var(--night) 0%, #14131f 100%);
+    color: var(--cream);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 0;
   }
 
   a {
   	color: white;
   }
 
+  .main {
+  	padding: 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    animation: rise .7s ease both;
+  }
+
+  .logo {
+  	width: 90%;
+  	margin: 0 auto;
+  }
+
+  /* Intro */
+  .intro {
+  	display: grid;
+  	gap: 14px;
+  	font-size: 1rem;
+  	line-height: 1.5; 
+  	color: var(--caramel-soft);
+  }
+  
+  .intro p:first-child {
+  	font-weight: 500;
+  }
+
+  /* Étape */
+  .step { display: grid; gap: 14px; }
+  .eyebrow {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--caramel);
+  }
+  .eyebrow .dots { display: flex; gap: 6px; }
+  .eyebrow .dots i { width: 18px; height: 4px; border-radius: 4px; background: rgba(217,166,106,.3); }
+  .eyebrow .dots i.on { background: var(--caramel); }
+
+  fieldset {
+  	border: none;
+  	padding: 0;
+  }
+
+  .legend {
+  	font-family: "Fraunces", Georgia, serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--cream);
+    line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+
+  .radios {
+  	display: flex;
+  	gap: 1rem;
+  	justify-content: center;
+  }
+
+  /* Cartes options */
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .option {
+    position: relative;
+    cursor: pointer;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #e6b57b, #cf9860);
+    color: var(--espresso);
+    padding: 18px 16px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+    border: 2px solid transparent;
+    box-shadow: 0 10px 24px rgba(0,0,0,.25);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, background .2s ease;
+    user-select: none;
+  }
+  .option:hover { transform: translateY(-2px); }
+  .option input { position: absolute; opacity: 0; pointer-events: none; }
+  .option .icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: rgba(43,26,18,.12);
+    display: grid; place-items: center; font-size: 22px;
+  }
+  .option strong { font-size: 16px; font-weight: 700; line-height: 1.25; }
+  .option small { font-size: 13.5px; line-height: 1.4; opacity: .78; }
+  .option .check {
+    position: absolute; top: 12px; right: 12px;
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid rgba(43,26,18,.35);
+    display: grid; place-items: center;
+    font-size: 12px; color: transparent; transition: all .2s ease;
+  }
+  .option:has(input:checked) {
+    border-color: var(--espresso);
+    box-shadow: 0 0 0 4px var(--ring), 0 14px 30px rgba(0,0,0,.35);
+    background: linear-gradient(160deg, #f0c58f, #d9a066);
+  }
+  .option:has(input:checked) .check { background: var(--espresso); border-color: var(--espresso); color: var(--caramel-soft); }
+  .option:focus-within { outline: 2px solid var(--caramel-soft); outline-offset: 3px; }
+
+
+  /* Rappel red flags */
+  .note {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(217,112,122,.1);
+    border: 1px solid rgba(217,112,122,.3);
+    font-size: 15px; line-height: 1.45; color: var(--cream);
+  }
+  .note .flag { font-size: 18px; }
+
+  .error:empty {
+  	display: none;
+  }
+
+
+.cta {
+    appearance: none; border: 0; cursor: pointer;
+    width: 100%;
+    padding: 17px 20px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--caramel-soft), var(--caramel));
+    color: var(--espresso);
+    font: 700 17px/1 "DM Sans", system-ui, sans-serif;
+    letter-spacing: .01em;
+    box-shadow: 0 12px 28px rgba(217,166,106,.35);
+    transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .cta:hover { transform: translateY(-1px); box-shadow: 0 16px 34px rgba(217,166,106,.45); }
+  .cta:active { transform: scale(.98); }
+  .cta:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+  .cta .arrow { transition: transform .2s ease; }
+  .cta:not(:disabled):hover .arrow { transform: translateX(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  /*--  --*/
+
   #wrap { text-align: center; }
-  #stage { position: relative; display: inline-block; max-width: 100%; }
+  
+  #stage {
+  	position: relative;
+  	display: inline-block;
+  	max-width: 100%;
+  }
+  
   #message {
     display: none;
     position: absolute;
@@ -35,6 +211,7 @@
     font-size: 15px;
     color: #fff;
   }
+  
   #intro {
     position: absolute;
     left: 50%;
@@ -46,24 +223,11 @@
     padding: 20px 22px;
     background: rgba(29, 29, 43, 0.92);
     border-radius: 14px;
-    color: #fff;
-    text-align: center;
-    line-height: 1.5;
     z-index: 6;
   }
-  #intro h2 { margin: 0 0 8px; color: #ffd166; font-size: 22px; }
-  #intro button {
-    margin-top: 12px;
-    padding: 12px 44px;
-    border: none;
-    border-radius: 10px;
-    background: #e4572e;
-    color: #fff;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-  }
+  
   #message h2 { margin: 0 0 8px; color: #ffd166; font-size: 20px; }
+  
   #message input {
     width: 100%;
     box-sizing: border-box;
@@ -73,6 +237,7 @@
     border-radius: 6px;
     font-size: 15px;
   }
+  
   #message button {
     margin-top: 8px;
     padding: 8px 14px;
@@ -83,102 +248,104 @@
     font-size: 15px;
     cursor: pointer;
   }
+  
   #message #replayBtn { background: #555; margin-left: 6px; }
+  
   #message #thanks { color: #9be7b5; min-height: 1.4em; margin: 8px 0 0; }
   /* Adaptation téléphone */
-  html, body { overscroll-behavior: none; }
-  canvas { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+
+html, body { overscroll-behavior: none; }
+  
+canvas { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  
   button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  
   @media (max-width: 600px) {
-    body { padding: 8px; }
+
     #info { font-size: 14px; margin-top: 8px; }
+  
     #intro { width: 92%; padding: 14px; }
+  
     #intro h2 { font-size: 18px; }
+  
     #intro p { font-size: 14px; margin: 6px 0; }
+  
     #intro button { padding: 12px 36px; font-size: 17px; }
+  
     #message { width: 80%; max-width: none; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 10px 12px; font-size: 13px; }
+  
     #message h2 { font-size: 15px; margin-bottom: 4px; }
+  
     #message input, #message button { font-size: 15px; }
   }
+  
   @media (max-width: 600px) {
     #intro { max-width: 520px; }
+  
     #intro h2 { font-size: 17px; }
+  
     #intro p { font-size: 13px; margin: 4px 0; }
   }
+  
   /* Démonstration : téléphone qui passe en paysage */
   .rotate-demo { display: block; margin: 6px auto; }
+  
   .phone {
     transform-box: fill-box;
     transform-origin: center;
     animation: turn 2.4s ease-in-out infinite;
   }
+  
   @keyframes turn {
     0%, 25% { transform: rotate(90deg); }
     60%, 100% { transform: rotate(0deg); }
   }
+  
   #intro .tip { color: #ffd166; font-weight: bold; margin: 4px 0 0; }
+  
   @media (max-width: 600px) {
     .rotate-demo { width: 70px; }
   }
 
 /* Page d'accueil */
-  html, body {
-    margin: 0;
-    min-height: 100%;
-    background: #1d1d2b;
-    font-family: system-ui, sans-serif;
-    color: #fff;
+ 
+  
+  #error {
+  	color: #ff9b9b;
+  	min-height: 1.4em;
+  	margin: 10px 0 0;
+  	text-align: center;
   }
-  body { display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; min-height: 100vh; }
-  .card {
-    width: 100%;
-    max-width: 480px;
-    background: #2b2b40;
-    border-radius: 16px;
-    padding: 28px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-    line-height: 1.5;
-  }
-  h1 { margin: 0 0 10px; color: #ffd166; font-size: 24px; }
-  p.intro { margin: 0 0 22px; }
-  fieldset { border: none; padding: 0; margin: 0 0 20px; }
-  legend { font-weight: bold; margin-bottom: 12px; }
-  label.option {
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    padding: 14px;
-    margin-bottom: 10px;
-    background: #1d1d2b;
-    border: 2px solid transparent;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  label.option:hover { border-color: #444a66; }
-  label.option input { margin-top: 4px; accent-color: #e4572e; }
-  .card button {
-    width: 100%;
-    padding: 14px;
-    border: none;
-    border-radius: 10px;
-    background: #e4572e;
-    color: #fff;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  #error { color: #ff9b9b; min-height: 1.4em; margin: 10px 0 0; text-align: center; }
 
 /* Jeu à la verticale, pleine largeur de l'écran du téléphone */
-#portrait-only { display: none; }
-@media (max-width: 600px) {
-  body:has(#game) { padding: 0; }
-  #wrap { width: 100%; }
-  #stage { display: block; width: 100%; max-width: 100%; }
-  canvas { width: 100%; height: auto; max-width: 100%; }
+#portrait-only {
+	display: none;
 }
+
+@media (max-width: 600px) {
+
+  #wrap {
+  	width: 100%;
+  }
+
+  #stage {
+  	display: block;
+  	width: 100%;
+  	max-width: 100%;
+  }
+  
+  canvas {
+  	width: 100%; 
+  	height: auto; 
+  	max-width: 100%; 
+  }
+}
+
 @media (orientation: landscape) and (max-width: 900px) {
-  #wrap { display: none; }
+  #wrap {
+  	display: none;
+  }
+  
   #portrait-only {
     display: flex;
     flex-direction: column;

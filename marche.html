@@ -178,77 +178,73 @@ function update() {
 }
 
 function drawPlayer() {
+  // Même construction que le bonhomme (mêmes proportions), en version fille
   const x = player.x + player.w / 2;
-  const y = player.y;
+  const feet = player.y + 40;
   const airborne = !player.onGround || player.frozen;
-  // Cycle de marche : les jambes et les bras se balancent en opposition
   const swing = airborne ? 0 : Math.sin(frame * 0.35) * 6;
   const bob = airborne ? 0 : Math.abs(Math.sin(frame * 0.35)) * -2;
-
   ctx.lineCap = "round";
 
   // Jambes
-  ctx.strokeStyle = "#3b3b58";
-  ctx.lineWidth = 4;
+  ctx.strokeStyle = "#2f2f45";
+  ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.moveTo(x - 3, y + 28 + bob);
-  ctx.lineTo(x - 3 - swing, y + 39);
-  ctx.moveTo(x + 3, y + 28 + bob);
-  ctx.lineTo(x + 3 + swing, y + 39);
+  ctx.moveTo(x - 4, feet - 22 + bob);
+  ctx.lineTo(x - 4 - swing, feet - 1);
+  ctx.moveTo(x + 4, feet - 22 + bob);
+  ctx.lineTo(x + 4 + swing, feet - 1);
   ctx.stroke();
 
   // Chaussures
   ctx.fillStyle = "#7a2e3b";
-  ctx.beginPath();
-  ctx.ellipse(x - 3 - swing + 2, y + 39, 3, 2, 0, 0, Math.PI * 2);
-  ctx.ellipse(x + 3 + swing + 2, y + 39, 3, 2, 0, 0, Math.PI * 2);
-  ctx.fill();
+  ctx.fillRect(x - 8 - swing, feet - 2, 8, 3);
+  ctx.fillRect(x + swing, feet - 2, 8, 3);
 
   // Jupe
   ctx.fillStyle = "#e75480";
   ctx.beginPath();
-  ctx.moveTo(x - 6, y + 22 + bob);
-  ctx.lineTo(x + 6, y + 22 + bob);
-  ctx.lineTo(x + 9, y + 30 + bob);
-  ctx.lineTo(x - 9, y + 30 + bob);
+  ctx.moveTo(x - 9, feet - 24 + bob);
+  ctx.lineTo(x + 9, feet - 24 + bob);
+  ctx.lineTo(x + 12, feet - 14 + bob);
+  ctx.lineTo(x - 12, feet - 14 + bob);
   ctx.closePath();
   ctx.fill();
 
   // Haut
   ctx.fillStyle = "#f08fb0";
-  ctx.fillRect(x - 6, y + 14 + bob, 12, 10);
+  ctx.fillRect(x - 9, feet - 46 + bob, 18, 26);
 
   // Bras
   ctx.strokeStyle = "#f5c9a6";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(x - 5, y + 16 + bob);
-  ctx.lineTo(x - 8 + swing * 0.6, y + 24 + bob);
-  ctx.moveTo(x + 5, y + 16 + bob);
-  if (player.holding) ctx.lineTo(x + 14, y + 22);
-  else ctx.lineTo(x + 8 - swing * 0.6, y + 24 + bob);
+  ctx.moveTo(x - 8, feet - 42 + bob);
+  ctx.lineTo(x - 11 + swing * 0.6, feet - 24 + bob);
+  ctx.moveTo(x + 8, feet - 42 + bob);
+  ctx.lineTo(x + 11 - swing * 0.6, feet - 24 + bob);
   ctx.stroke();
 
   // Tête
   ctx.fillStyle = "#f5c9a6";
   ctx.beginPath();
-  ctx.arc(x, y + 8 + bob, 7, 0, Math.PI * 2);
+  ctx.arc(x, feet - 54 + bob, 8, 0, Math.PI * 2);
   ctx.fill();
 
-  // Cheveux (brun, queue de cheval)
+  // Cheveux bruns, queue de cheval
   ctx.fillStyle = "#5a3825";
   ctx.beginPath();
-  ctx.arc(x, y + 6 + bob, 7.5, Math.PI, 0);
+  ctx.arc(x, feet - 56 + bob, 8.5, Math.PI, 0);
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(x - 6, y + 6 + bob);
-  ctx.quadraticCurveTo(x - 14, y + 8 + bob, x - 11, y + 14 + bob + swing * 0.2);
-  ctx.lineTo(x - 7, y + 10 + bob);
+  ctx.moveTo(x - 7, feet - 56 + bob);
+  ctx.quadraticCurveTo(x - 16, feet - 52 + bob, x - 12, feet - 44 + bob);
+  ctx.lineTo(x - 7, feet - 50 + bob);
   ctx.fill();
 
   // Yeux
   ctx.fillStyle = "#222";
-  ctx.fillRect(x + 1, y + 8 + bob, 2, 2);
+  ctx.fillRect(x + 2, feet - 54 + bob, 2, 2);
 }
 
 function drawFlag(f) {
@@ -264,19 +260,12 @@ function drawFlag(f) {
 }
 
 function drawCoffee(c) {
-  ctx.fillStyle = "#6f4e37";
-  ctx.fillRect(c.x, c.y + 6, c.w - 6, c.h - 6);
-  ctx.beginPath();
-  ctx.arc(c.x + c.w - 6, c.y + 14, 4, -Math.PI / 2, Math.PI / 2);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "#6f4e37";
-  ctx.stroke();
-  ctx.strokeStyle = "#999";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(c.x + 5, c.y + 3);
-  ctx.quadraticCurveTo(c.x + 2, c.y - 2, c.x + 6, c.y - 6);
-  ctx.stroke();
+  ctx.save();
+  ctx.font = "24px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("☕", c.x + c.w / 2, c.y + c.h / 2);
+  ctx.restore();
 }
 
 function updateWon() {
@@ -446,10 +435,10 @@ function applyLayout() {
   document.body.classList.toggle("portrait", portrait);
 }
 
-function withSprite(px, py, fn) {
+function withSprite(px, py, fn, k = 1) {
   ctx.save();
   ctx.translate(px, py);
-  ctx.scale(CS, CS);
+  ctx.scale(CS * k, CS * k);
   ctx.translate(-px, -py);
   fn();
   ctx.restore();
@@ -469,7 +458,7 @@ function draw() {
   if (state === "won" || state === "wrapping") drawCafe();
   // Clignotement pendant l'invulnérabilité après un red flag
   const hidden = man && man.phase === "enter";
-  if (!hidden && !(invuln > 0 && Math.floor(invuln / 5) % 2 === 0)) withSprite(player.x + 15, GROUND, drawPlayer);
+  if (!hidden && !(invuln > 0 && Math.floor(invuln / 5) % 2 === 0)) withSprite(player.x + 15, GROUND, drawPlayer, 0.85);
   if (man && !hidden) {
     withSprite(man.x, GROUND, drawMan);
     if (man.holding) {

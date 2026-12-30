@@ -1,0 +1,189 @@
+/* Styles communs : jeux (marche, vélo) et page d'accueil */
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1d1d2b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+  #wrap { text-align: center; }
+  #stage { position: relative; display: inline-block; max-width: 100%; }
+  #message {
+    display: none;
+    position: absolute;
+    z-index: 6;
+    top: 12px;
+    left: 12px;
+    width: 44%;
+    max-width: 380px;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: rgba(29, 29, 43, 0.9);
+    border-radius: 12px;
+    text-align: left;
+    line-height: 1.45;
+    font-size: 15px;
+    color: #fff;
+  }
+  #intro {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 460px;
+    box-sizing: border-box;
+    padding: 20px 22px;
+    background: rgba(29, 29, 43, 0.92);
+    border-radius: 14px;
+    color: #fff;
+    text-align: center;
+    line-height: 1.5;
+    z-index: 6;
+  }
+  #intro h2 { margin: 0 0 8px; color: #ffd166; font-size: 22px; }
+  #intro button {
+    margin-top: 12px;
+    padding: 12px 44px;
+    border: none;
+    border-radius: 10px;
+    background: #e4572e;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #message h2 { margin: 0 0 8px; color: #ffd166; font-size: 20px; }
+  #message input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  #message button {
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #e4572e;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #message #replayBtn { background: #555; margin-left: 6px; }
+  #message #thanks { color: #9be7b5; min-height: 1.4em; margin: 8px 0 0; }
+  /* Adaptation téléphone */
+  html, body { overscroll-behavior: none; }
+  canvas { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    #info { font-size: 14px; margin-top: 8px; }
+    #intro { width: 92%; padding: 14px; }
+    #intro h2 { font-size: 18px; }
+    #intro p { font-size: 14px; margin: 6px 0; }
+    #intro button { padding: 12px 36px; font-size: 17px; }
+    #message { width: 62%; max-width: none; top: 6px; left: 6px; padding: 10px 12px; font-size: 13px; }
+    #message h2 { font-size: 15px; margin-bottom: 4px; }
+    #message input, #message button { font-size: 15px; }
+  }
+  @media (max-width: 600px) {
+    #intro { max-width: 520px; }
+    #intro h2 { font-size: 17px; }
+    #intro p { font-size: 13px; margin: 4px 0; }
+  }
+  /* Démonstration : téléphone qui passe en paysage */
+  .rotate-demo { display: block; margin: 6px auto; }
+  .phone {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: turn 2.4s ease-in-out infinite;
+  }
+  @keyframes turn {
+    0%, 25% { transform: rotate(90deg); }
+    60%, 100% { transform: rotate(0deg); }
+  }
+  #intro .tip { color: #ffd166; font-weight: bold; margin: 4px 0 0; }
+  @media (max-width: 600px) {
+    .rotate-demo { width: 70px; }
+  }
+
+/* Page d'accueil */
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #1d1d2b;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+  }
+  body { display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; min-height: 100vh; }
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: #2b2b40;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    line-height: 1.5;
+  }
+  h1 { margin: 0 0 10px; color: #ffd166; font-size: 24px; }
+  p.intro { margin: 0 0 22px; }
+  fieldset { border: none; padding: 0; margin: 0 0 20px; }
+  legend { font-weight: bold; margin-bottom: 12px; }
+  label.option {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: #1d1d2b;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  label.option:hover { border-color: #444a66; }
+  label.option input { margin-top: 4px; accent-color: #e4572e; }
+  .card button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #e4572e;
+    color: #fff;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #error { color: #ff9b9b; min-height: 1.4em; margin: 10px 0 0; text-align: center; }
+
+/* Jeu à la verticale, pleine largeur de l'écran du téléphone */
+#portrait-only { display: none; }
+@media (max-width: 600px) {
+  body:has(#game) { padding: 0; }
+  #wrap { width: 100%; }
+  #stage { display: block; width: 100%; max-width: 100%; }
+  canvas { width: 100%; height: auto; max-width: 100%; }
+}
+@media (orientation: landscape) and (max-width: 900px) {
+  #wrap { display: none; }
+  #portrait-only {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 20px;
+    color: #ffd166;
+  }
+}

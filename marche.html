@@ -15,10 +15,10 @@
       <h2>Ta mission</h2>
       <p>Attrape <strong>10 cafés</strong> ☕ en chemin et évite les <strong>red flags</strong> 🚩.</p>
       <p>Tu as <strong>3 vies</strong> : chaque red flag en fait perdre une.</p>
-      <p>Touche l'écran pour sauter par-dessus les obstacles</p>
+      <p>Touche l'écran pour sauter par-dessus les obstacles. Sur ordinateur, la barre espace marche aussi.</p>
       <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
         <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
-        <polygon points="98,44 90,38 90,50" fill="#ffd166"/>
+        <polygon points="92,42 104,42 98,50" fill="#ffd166"/>
         <g class="phone">
           <rect x="45" y="14" width="30" height="52" rx="5" fill="#fbf6ec"/>
           <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
@@ -29,10 +29,13 @@
     </div>
     <div id="message">
       <h2>Bravo, tu as attrapé 10 cafés !</h2>
-      <p>Tu as gagné. Pour la suite : entre ton nom utilisé sur Hinge et like mon profil.</p>
-      <p>Mon Instagram : <strong>@larry__matte</strong></p>
+      <p>Pour la suite : like mon profil sur Hinge et envoie-moi de quoi te reconnaître.</p>
       <input id="hingeName" type="text" placeholder="Ton nom sur Hinge" maxlength="40">
-      <button id="sendBtn">Valider</button>
+      <label class="file-label">Une photo de ton profil Hinge pour te reconnaitre plus facilement
+        <input id="photo" type="file" accept="image/*">
+      </label>
+      <p>Mon Instagram : <a href="http://www.instagram.com/larry__matte" target="_blank">@larry__matte</a></p>
+      <button id="sendBtn">Envoyer</button>
       <button id="replayBtn">Rejouer</button>
       <p id="thanks"></p>
     </div>
@@ -48,7 +51,7 @@ let GROUND = 250;
 const GRAVITY = 0.6;
 const JUMP = -12;
 const CAFE = { x: 630, w: 160 };
-let worldW = 800, worldH = 300, CS = 1, SPEED_K = 1, DPR = 1;
+let worldW = 800, worldH = 300, CS = 1, SPEED_K = 1, DPR = 1, HUD_Y = 30;
 
 let player, flags, coffees, score, cups, lives, invuln, speed, frame, state, best = 0;
 let man = null, bubbleShown = false;
@@ -87,8 +90,18 @@ function spawnFlag() {
 }
 
 function spawnCoffee() {
-  const y = GROUND - 80 - Math.random() * 50;
-  coffees.push({ x: worldW, y, w: 22, h: 24, taken: false });
+  // Cafés nettement au-dessus de la hauteur des red flags
+  const centerHeight = 115 + Math.random() * 30;
+  const y = GROUND - centerHeight - 12;
+  coffees.push({ x: worldW, y, w: 24, h: 24, taken: false });
+}
+
+function playerBox() {
+  // Zone de contact calée sur le dessin de la fille
+  const K = CS * 0.85;
+  const feet = player.y + player.h;
+  const cx = player.x + player.w / 2;
+  return { x: cx - 12 * K, y: feet - 64 * K, w: 24 * K, h: 64 * K };
 }
 
 function collide(a, b) {
@@ -116,7 +129,7 @@ function updateWrapping() {
   for (const f of flags) f.x -= speed * k;
   for (const c of coffees) c.x -= speed * k;
   flags = flags.filter(f => f.x + f.w > 0);
-  coffees = coffees.filter(c => c.x + c.w > 0);
+  coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
 
   if (wrapTimer >= 50) {
     flags = [];
@@ -146,7 +159,7 @@ function update() {
   coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
 
   for (const c of coffees) {
-    if (collide(player, c)) {
+    if (collide(playerBox(), c)) {
       c.taken = true;
       cups++;
       score += 10;
@@ -155,6 +168,7 @@ function update() {
 
   if (cups >= 10) {
     state = "wrapping";
+    coffees = coffees.filter(c => !c.taken);
     wrapTimer = 0;
     best = Math.max(best, score);
     return;
@@ -162,7 +176,7 @@ function update() {
 
   if (invuln > 0) invuln--;
   for (const f of flags) {
-    if (invuln === 0 && collide(player, f)) {
+    if (invuln === 0 && collide(playerBox(), f)) {
       lives--;
       invuln = 90;
       f.taken = true;
@@ -427,6 +441,8 @@ function applyLayout() {
   }
   CS = 1.5;
   SPEED_K = 0.75;
+  // Sur téléphone, le score est descendu sous l'heure et la batterie
+  HUD_Y = portrait ? 72 : 30;
   GROUND = worldH - 110;
   CAFE.w = 170;
   CAFE.x = worldW - 200;
@@ -441,6 +457,23 @@ function withSprite(px, py, fn, k = 1) {
   ctx.scale(CS * k, CS * k);
   ctx.translate(-px, -py);
   fn();
+  ctx.restore();
+}
+
+function drawPill(text, x, y, font, align) {
+  // Texte blanc sur fond sombre, lisible sur le canevas blanc
+  ctx.save();
+  ctx.font = font;
+  ctx.textBaseline = "middle";
+  const padX = 12;
+  const w = ctx.measureText(text).width + padX * 2;
+  const left = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
+  ctx.fillStyle = "rgba(29, 29, 43, 0.85)";
+  ctx.fillRect(left, y - 16, w, 32);
+  ctx.fillStyle = "#fff";
+  ctx.textAlign = align;
+  const tx = align === "center" ? x : align === "right" ? x - padX : x + padX;
+  ctx.fillText(text, tx, y);
   ctx.restore();
 }
 
@@ -470,26 +503,14 @@ function draw() {
   }
 
   for (const f of flags) drawFlag(f);
-  for (const c of coffees) drawCoffee(c);
+  for (const c of coffees) if (!c.taken) drawCoffee(c);
 
-  ctx.fillStyle = "#333";
-  ctx.font = "bold 20px system-ui, sans-serif";
-  ctx.textAlign = "left";
-  ctx.fillText("❤ x " + lives + "   ☕ x " + cups, 16, 30);
-  ctx.textAlign = "right";
-  ctx.fillText(String(score).padStart(5, "0") + "  HI " + String(best).padStart(5, "0"), worldW - 16, 30);
+  drawPill("❤ x " + lives + "   ☕ x " + cups, 16, HUD_Y, "bold 20px system-ui, sans-serif", "left");
+  drawPill(String(score).padStart(5, "0") + "  HI " + String(best).padStart(5, "0"), worldW - 16, HUD_Y, "bold 20px system-ui, sans-serif", "right");
 
-  if (state === "ready") {
-    ctx.textAlign = "center";
-    ctx.font = "bold 24px system-ui, sans-serif";
-    ctx.fillText("Appuie pour commencer", worldW / 2, 120);
-  }
   if (state === "over") {
-    ctx.textAlign = "center";
-    ctx.font = "bold 28px system-ui, sans-serif";
-    ctx.fillText("Red flag ! Game over", worldW / 2, 120);
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Appuie pour rejouer", worldW / 2, 150);
+    drawPill("Red flag ! Game over", worldW / 2, 120, "bold 28px system-ui, sans-serif", "center");
+    drawPill("Appuie pour rejouer", worldW / 2, 156, "18px system-ui, sans-serif", "center");
   }
 }
 
@@ -504,7 +525,7 @@ document.addEventListener("keydown", e => {
   if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
 });
 document.addEventListener("pointerdown", e => {
-  if (e.target.closest("button, input")) return;
+  if (e.target.closest("button, input, label")) return;
   e.preventDefault();
   jump();
 });
@@ -513,14 +534,57 @@ document.getElementById("replayBtn").addEventListener("click", () => {
   reset();
 });
 
-document.getElementById("sendBtn").addEventListener("click", () => {
+// Adresse qui reçoit les envois (à remplacer par la tienne)
+const MY_EMAIL = "doe.jason19@gmail.com";
+// Adresse du script Google Apps Script (voir envoi-apps-script.gs), pour recevoir aussi la photo.
+// Si vide, le message s'ouvre dans l'application mail du joueur.
+const EMAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbyMOOjR-S4PSTGBoqmW4a1vP0PSJxZRESr4d6blBaMrnDeB6SVijr13t61z-EdvrRBq/exec";
+
+document.getElementById("sendBtn").addEventListener("click", async () => {
   const name = document.getElementById("hingeName").value.trim();
+  const insta = document.getElementById("instaName").value.trim();
+  const photo = document.getElementById("photo").files[0];
   const thanks = document.getElementById("thanks");
-  if (!name) {
-    thanks.textContent = "Entre ton nom Hinge pour valider !";
+  const sendBtn = document.getElementById("sendBtn");
+
+  if (!name && !insta && !photo) {
+    thanks.textContent = "Ajoute au moins ton nom Hinge, ta photo ou ton Instagram.";
     return;
   }
-  thanks.textContent = "Merci " + name + " ! Like bien mon profil et ajoute mon Instagram.";
+
+  if (EMAIL_ENDPOINT) {
+    const readPhoto = file => new Promise((resolve, reject) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name, type: file.type, base64: reader.result.split(",")[1] });
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+    thanks.textContent = "Envoi en cours...";
+    sendBtn.disabled = true;
+    try {
+      const payload = { nom: name, insta: insta, photo: await readPhoto(photo) };
+      // Google Apps Script ne renvoie pas de réponse lisible depuis le navigateur : on considère l'envoi réussi si la requête part
+      await fetch(EMAIL_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+      });
+      thanks.textContent = "Merci ! C'est envoyé.";
+    } catch (err) {
+      thanks.textContent = "Oups, l'envoi a échoué. Réessaie.";
+      sendBtn.disabled = false;
+    }
+  } else {
+    const subject = encodeURIComponent("Hinge - nouveau joueur");
+    const body = encodeURIComponent(
+      "Nom Hinge : " + name + "\nInstagram : " + insta +
+      "\n\n(Joins ta photo de profil Hinge si tu en as une.)"
+    );
+    window.location.href = "mailto:" + MY_EMAIL + "?subject=" + subject + "&body=" + body;
+    thanks.textContent = "Ton application mail s'ouvre. Joins ta photo si tu en as une.";
+  }
 });
 
 document.getElementById("goBtn").addEventListener("click", () => {

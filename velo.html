@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="portrait-only">Tourne ton téléphone à la verticale pour jouer.</div>
 <div id="wrap">
   <div id="stage">
     <canvas id="game" width="800" height="300"></canvas>
@@ -15,7 +14,7 @@
       <h2>Ta mission</h2>
       <p>Attrape <strong>10 cafés</strong> ☕ en chemin et évite les <strong>red flags</strong> 🚩.</p>
       <p>Tu as <strong>3 vies</strong> : chaque red flag en fait perdre une.</p>
-      <p>Touche l'écran pour sauter par-dessus les obstacles. Sur ordinateur, la barre espace marche aussi.</p>
+      <p>Touche l'écran pour sauter par-dessus les obstacles.</p>
       <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
         <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
         <polygon points="98,44 90,38 90,50" fill="#ffd166"/>
@@ -29,8 +28,9 @@
     </div>
     <div id="message">
       <h2>Bravo, tu as attrapé 10 cafés !</h2>
-      <p>Tu as gagné. Pour la suite : entre ton nom utilisé sur Hinge, like mon profil et ajoute mon Instagram.</p>
-      <p>Mon Instagram : <strong>@tonpseudo</strong></p>
+      <p>Tu as gagné. Pour la suite : entre ton nom utilisé sur Hinge et like mon profil.</p>
+      <p>Au plaisir de faire ta connaissance</p>
+      <p>Mon Instagram : <strong>@larry__matte</strong></p>
       <input id="hingeName" type="text" placeholder="Ton nom sur Hinge" maxlength="40">
       <button id="sendBtn">Valider</button>
       <button id="replayBtn">Rejouer</button>
@@ -280,19 +280,12 @@ function drawFlag(f) {
 }
 
 function drawCoffee(c) {
-  ctx.fillStyle = "#6f4e37";
-  ctx.fillRect(c.x, c.y + 6, c.w - 6, c.h - 6);
-  ctx.beginPath();
-  ctx.arc(c.x + c.w - 6, c.y + 14, 4, -Math.PI / 2, Math.PI / 2);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "#6f4e37";
-  ctx.stroke();
-  ctx.strokeStyle = "#999";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(c.x + 5, c.y + 3);
-  ctx.quadraticCurveTo(c.x + 2, c.y - 2, c.x + 6, c.y - 6);
-  ctx.stroke();
+  ctx.save();
+  ctx.font = "24px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("☕", c.x + c.w / 2, c.y + c.h / 2);
+  ctx.restore();
 }
 
 function updateWon() {
@@ -484,10 +477,10 @@ function applyLayout() {
   document.body.classList.toggle("portrait", portrait);
 }
 
-function withSprite(px, py, fn) {
+function withSprite(px, py, fn, k = 1) {
   ctx.save();
   ctx.translate(px, py);
-  ctx.scale(CS, CS);
+  ctx.scale(CS * k, CS * k);
   ctx.translate(-px, -py);
   fn();
   ctx.restore();
@@ -507,7 +500,7 @@ function draw() {
   if (state === "won" || state === "wrapping") drawCafe();
   // Clignotement pendant l'invulnérabilité après un red flag
   const hidden = man && man.phase === "enter";
-  if (!hidden && !(invuln > 0 && Math.floor(invuln / 5) % 2 === 0)) withSprite(player.x + 15, GROUND, drawPlayer);
+  if (!hidden && !(invuln > 0 && Math.floor(invuln / 5) % 2 === 0)) withSprite(player.x + 15, GROUND, drawPlayer, 0.85);
   if (man && !hidden) {
     withSprite(man.x, GROUND, drawMan);
     if (man.holding) {

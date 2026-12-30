@@ -2,34 +2,75 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Notre première date</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coffee n’ Larry</title>
+<meta name="claude:search" content="Page d'accueil mobile de Coffee n’ Larry pour planifier un premier rendez-vous café. Choix entre une marche avec café à la main ou une balade à vélo avec un arrêt café, avec un bouton pour commencer. Thème sombre nuit et accents caramel, style élégant et chaleureux.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main class="card">
-  <h1>Hello, et merci d'être venu jusqu'ici !</h1>
-  <p class="intro">Ça me fait plaisir que mon profil t'ait donné envie d'en savoir plus. Alors, passons aux choses sérieuses : on planifie notre première date ?</p>
+<main class="main">
+  
+  <img src="logo.png" class="logo" alt="Coffee n' Larry">
 
-  <form id="dateForm">
-    <fieldset>
-      <legend>Comment on se retrouve ?</legend>
-      <label class="option">
-        <input type="radio" name="plan" value="marche.html">
-        <span>Un café, puis une balade à pied</span>
+  <section class="intro">
+    <p>OH! un petite curieuse. ;P<br>
+    On planifie notre première date ?</p>
+  </section>
+
+  <section class="step">
+    <div class="eyebrow">
+      <span>Étape 1 sur 2</span>
+      <span class="dots"><i class="on"></i><i></i></span>
+    </div>
+
+    <form id="dateForm">
+      <fieldset>
+      <legend class="legend">Choisis notre 1er coffee date</legend>
+      <div class="options">
+        <label class="option">
+        <input type="radio" name="plan" value="marche.html" required>
+        <span class="check" aria-hidden="true">✓</span>
+        <span class="icon" aria-hidden="true">🚶</span>
+        <strong>Une marche, café à la main</strong>
+        <small>Balade tranquille et conversation au fil des pas.</small>
       </label>
+
       <label class="option">
         <input type="radio" name="plan" value="velo.html">
-        <span>Une balade à vélo jusqu'à l'Apollo, un café et un pain aux bananes</span>
+        <span class="check" aria-hidden="true">✓</span>
+        <span class="icon" aria-hidden="true">🚲</span>
+        <strong>Une ride à vélo avec un coffee stop</strong>
+        <small>Un peu d’air frais, puis une pause café méritée.</small>
       </label>
+    </div>
     </fieldset>
-    <button type="submit">C'est parti !</button>
-    <p id="error"></p>
+    
+  </section>
+
+  <p class="note">
+    <span class="flag" aria-hidden="true">🚩</span>
+    <span>D’abord, il faudra éviter les red flags.</span>
+  </p>
+
+  <p class="error" id="error"></p>
+
+  <button class="cta" id="go" disabled type="submit">
+    C’est parti !
+    <span class="arrow" aria-hidden="true">→</span>
+  </button>
   </form>
 </main>
 
 <script>
-document.getElementById("dateForm").addEventListener("submit", e => {
+  const radios = document.querySelectorAll('input[name="plan"]');
+  const go = document.getElementById('go');
+  radios.forEach(r => r.addEventListener('change', () => {
+    go.disabled = false;
+  }));
+  document.getElementById("dateForm").addEventListener("submit", e => {
   e.preventDefault();
   const choice = document.querySelector('input[name="plan"]:checked');
   if (!choice) {

@@ -10,15 +10,21 @@
     color: #fff;
     user-select: none;
   }
+
+  a {
+  	color: white;
+  }
+
   #wrap { text-align: center; }
   #stage { position: relative; display: inline-block; max-width: 100%; }
   #message {
     display: none;
     position: absolute;
     z-index: 6;
-    top: 12px;
-    left: 12px;
-    width: 44%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
     max-width: 380px;
     box-sizing: border-box;
     padding: 14px 16px;
@@ -90,7 +96,7 @@
     #intro h2 { font-size: 18px; }
     #intro p { font-size: 14px; margin: 6px 0; }
     #intro button { padding: 12px 36px; font-size: 17px; }
-    #message { width: 62%; max-width: none; top: 6px; left: 6px; padding: 10px 12px; font-size: 13px; }
+    #message { width: 80%; max-width: none; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 10px 12px; font-size: 13px; }
     #message h2 { font-size: 15px; margin-bottom: 4px; }
     #message input, #message button { font-size: 15px; }
   }

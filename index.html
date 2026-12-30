@@ -13,7 +13,7 @@
     align-items: center;
     justify-content: center;
     font-family: system-ui, sans-serif;
-    color: #fff;
+    color: #999;
     user-select: none;
   }
   #wrap { text-align: center; }
@@ -23,16 +23,21 @@
     position: absolute;
     top: 12px;
     left: 12px;
-    width: 44%;
-    max-width: 380px;
+    max-width: 75vw;
     box-sizing: border-box;
     padding: 14px 16px;
     text-align: left;
     line-height: 1.45;
-    font-size: 15px;
+    font-size: 1rem;
     color: #fff;
   }
-  #message h2 { margin: 0 0 8px; color: #ffd166; font-size: 20px; }
+  
+  #message h2 { 
+    margin: 0 0 8px; 
+    color: #999; 
+    font-size: 1.25rem;
+  }
+  
   #message input {
     width: 100%;
     box-sizing: border-box;
@@ -42,6 +47,7 @@
     border-radius: 6px;
     font-size: 15px;
   }
+  
   #message button {
     margin-top: 8px;
     padding: 8px 14px;
@@ -52,8 +58,17 @@
     font-size: 15px;
     cursor: pointer;
   }
-  #message #replayBtn { background: #555; margin-left: 6px; }
-  #message #thanks { color: #9be7b5; min-height: 1.4em; margin: 8px 0 0; }
+  
+  #message #replayBtn {
+    background: #555;
+    margin-left: 6px;
+  }
+  
+  #message #thanks {
+    color: #9be7b5; 
+    min-height: 1.4em; 
+    margin: 8px 0 0;
+  }
 </style>
 </head>
 <body>

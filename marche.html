@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hinge Runner</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1d1d2b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    user-select: none;
+  }
+  #wrap { text-align: center; }
+  #stage { position: relative; display: inline-block; max-width: 100%; }
+  #message {
+    display: none;
+    position: absolute;
+    z-index: 6;
+    top: 12px;
+    left: 12px;
+    width: 44%;
+    max-width: 380px;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: rgba(29, 29, 43, 0.9);
+    border-radius: 12px;
+    text-align: left;
+    line-height: 1.45;
+    font-size: 15px;
+    color: #fff;
+  }
+  #intro {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 80%;
+    max-width: 460px;
+    box-sizing: border-box;
+    padding: 20px 22px;
+    background: rgba(29, 29, 43, 0.92);
+    border-radius: 14px;
+    color: #fff;
+    text-align: center;
+    line-height: 1.5;
+    z-index: 6;
+  }
+  #intro h2 { margin: 0 0 8px; color: #ffd166; font-size: 22px; }
+  #intro button {
+    margin-top: 12px;
+    padding: 12px 44px;
+    border: none;
+    border-radius: 10px;
+    background: #e4572e;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  #message h2 { margin: 0 0 8px; color: #ffd166; font-size: 20px; }
+  #message input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    margin-top: 6px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+  }
+  #message button {
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #e4572e;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  #message #replayBtn { background: #555; margin-left: 6px; }
+  #message #thanks { color: #9be7b5; min-height: 1.4em; margin: 8px 0 0; }
+  /* Adaptation téléphone */
+  html, body { overscroll-behavior: none; }
+  canvas { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    #info { font-size: 14px; margin-top: 8px; }
+    #intro { width: 92%; padding: 14px; }
+    #intro h2 { font-size: 18px; }
+    #intro p { font-size: 14px; margin: 6px 0; }
+    #intro button { padding: 12px 36px; font-size: 17px; }
+    #message { width: 62%; max-width: none; top: 6px; left: 6px; padding: 10px 12px; font-size: 13px; }
+    #message h2 { font-size: 15px; margin-bottom: 4px; }
+    #message input, #message button { font-size: 15px; }
+  }
+  @media (max-width: 600px) {
+    #intro { max-width: 520px; }
+    #intro h2 { font-size: 17px; }
+    #intro p { font-size: 13px; margin: 4px 0; }
+  }
+  /* Démonstration : téléphone qui passe en paysage */
+  .rotate-demo { display: block; margin: 6px auto; }
+  .phone {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: turn 2.4s ease-in-out infinite;
+  }
+  @keyframes turn {
+    0%, 25% { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(90deg); }
+  }
+  #intro .tip { color: #ffd166; font-weight: bold; margin: 4px 0 0; }
+  @media (max-width: 600px) {
+    .rotate-demo { width: 70px; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="game" width="800" height="300"></canvas>
+    <div id="intro">
+      <h2>Ta mission</h2>
+      <p>Attrape <strong>10 cafés</strong> ☕ en chemin et évite les <strong>red flags</strong> 🚩.</p>
+      <p>Tu as <strong>3 vies</strong> : chaque red flag en fait perdre une.</p>
+      <p>Touche l'écran pour sauter par-dessus les obstacles. Sur ordinateur, la barre espace marche aussi.</p>
+      <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
+        <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+        <polygon points="98,44 90,38 90,50" fill="#ffd166"/>
+        <g class="phone">
+          <rect x="45" y="14" width="30" height="52" rx="5" fill="#fbf6ec"/>
+          <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
+        </g>
+      </svg>
+      <p class="tip">L'expérience est mieux en mode paysage.</p>
+      <button id="goBtn">GO</button>
+    </div>
+    <div id="message">
+      <h2>Bravo, tu as attrapé 10 cafés !</h2>
+      <p>Tu as gagné. Pour la suite : entre ton nom utilisé sur Hinge, like mon profil et ajoute mon Instagram.</p>
+      <p>Mon Instagram : <strong>@tonpseudo</strong></p>
+      <input id="hingeName" type="text" placeholder="Ton nom sur Hinge" maxlength="40">
+      <button id="sendBtn">Valider</button>
+      <button id="replayBtn">Rejouer</button>
+      <p id="thanks"></p>
+    </div>
+  </div>
+  <div id="info">Touche l'écran pour sauter.</div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const GROUND = 250;
+const GRAVITY = 0.6;
+const JUMP = -12;
+const CAFE = { x: 630, w: 160 };
+
+let player, flags, coffees, score, cups, lives, invuln, speed, frame, state, best = 0;
+let man = null, bubbleShown = false;
+let wrapTimer = 0;
+
+function reset() {
+  player = { x: 60, y: GROUND - 40, w: 30, h: 40, vy: 0, onGround: true };
+  flags = [];
+  coffees = [];
+  score = 0;
+  cups = 0;
+  lives = 3;
+  invuln = 0;
+  man = null;
+  bubbleShown = false;
+  document.getElementById("message").style.display = "none";
+  document.getElementById("intro").style.display = "block";
+  speed = 6;
+  frame = 0;
+  state = "ready";
+  man = { x: player.x - 30, frame: 0, walking: true, holding: false, phase: "play", timer: 0 };
+}
+
+function jump() {
+  if (state === "ready") return;
+  if (state === "over") { reset(); return; }
+  if (player.onGround) {
+    player.vy = JUMP;
+    player.onGround = false;
+  }
+}
+
+function spawnFlag() {
+  const h = 40 + Math.random() * 25;
+  flags.push({ x: canvas.width, y: GROUND - h, w: 22, h });
+}
+
+function spawnCoffee() {
+  const y = GROUND - 80 - Math.random() * 50;
+  coffees.push({ x: canvas.width, y, w: 22, h: 24, taken: false });
+}
+
+function collide(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function applyGravity() {
+  player.vy += GRAVITY;
+  player.y += player.vy;
+  if (player.y >= GROUND - player.h) {
+    player.y = GROUND - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  }
+}
+
+function updateWrapping() {
+  // Dernier café attrapé : la piste ralentit doucement jusqu'à l'arrêt
+  wrapTimer++;
+  const k = Math.max(0, 1 - wrapTimer / 50);
+  frame++;
+  man.frame++;
+  man.walking = k > 0.05;
+  if (!player.onGround) applyGravity();
+  for (const f of flags) f.x -= speed * k;
+  for (const c of coffees) c.x -= speed * k;
+  flags = flags.filter(f => f.x + f.w > 0);
+  coffees = coffees.filter(c => c.x + c.w > 0);
+
+  if (wrapTimer >= 50) {
+    flags = [];
+    coffees = [];
+    state = "won";
+    man.phase = "walk";
+    man.walking = true;
+  }
+}
+
+function update() {
+  if (state === "won") { updateWon(); return; }
+  if (state === "wrapping") { updateWrapping(); return; }
+  if (state !== "playing") return;
+  frame++;
+  man.frame++;
+  speed = 6 + frame / 800;
+
+  applyGravity();
+
+  if (frame % Math.max(60, 110 - Math.floor(frame / 100)) === 0) spawnFlag();
+  if (frame % 75 === 0 && Math.random() < 0.7) spawnCoffee();
+
+  for (const f of flags) f.x -= speed;
+  for (const c of coffees) c.x -= speed;
+  flags = flags.filter(f => f.x + f.w > 0);
+  coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
+
+  for (const c of coffees) {
+    if (collide(player, c)) {
+      c.taken = true;
+      cups++;
+      score += 10;
+    }
+  }
+
+  if (cups >= 10) {
+    state = "wrapping";
+    wrapTimer = 0;
+    best = Math.max(best, score);
+    return;
+  }
+
+  if (invuln > 0) invuln--;
+  for (const f of flags) {
+    if (invuln === 0 && collide(player, f)) {
+      lives--;
+      invuln = 90;
+      f.taken = true;
+      if (lives <= 0) {
+        state = "over";
+        best = Math.max(best, score);
+      }
+    }
+  }
+  flags = flags.filter(f => !f.taken);
+
+  if (frame % 6 === 0) score++;
+}
+
+function drawPlayer() {
+  const x = player.x + player.w / 2;
+  const y = player.y;
+  const airborne = !player.onGround || player.frozen;
+  // Cycle de marche : les jambes et les bras se balancent en opposition
+  const swing = airborne ? 0 : Math.sin(frame * 0.35) * 6;
+  const bob = airborne ? 0 : Math.abs(Math.sin(frame * 0.35)) * -2;
+
+  ctx.lineCap = "round";
+
+  // Jambes
+  ctx.strokeStyle = "#3b3b58";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x - 3, y + 28 + bob);
+  ctx.lineTo(x - 3 - swing, y + 39);
+  ctx.moveTo(x + 3, y + 28 + bob);
+  ctx.lineTo(x + 3 + swing, y + 39);
+  ctx.stroke();
+
+  // Chaussures
+  ctx.fillStyle = "#7a2e3b";
+  ctx.beginPath();
+  ctx.ellipse(x - 3 - swing + 2, y + 39, 3, 2, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + 3 + swing + 2, y + 39, 3, 2, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Jupe
+  ctx.fillStyle = "#e75480";
+  ctx.beginPath();
+  ctx.moveTo(x - 6, y + 22 + bob);
+  ctx.lineTo(x + 6, y + 22 + bob);
+  ctx.lineTo(x + 9, y + 30 + bob);
+  ctx.lineTo(x - 9, y + 30 + bob);
+  ctx.closePath();
+  ctx.fill();
+
+  // Haut
+  ctx.fillStyle = "#f08fb0";
+  ctx.fillRect(x - 6, y + 14 + bob, 12, 10);
+
+  // Bras
+  ctx.strokeStyle = "#f5c9a6";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x - 5, y + 16 + bob);
+  ctx.lineTo(x - 8 + swing * 0.6, y + 24 + bob);
+  ctx.moveTo(x + 5, y + 16 + bob);
+  if (player.holding) ctx.lineTo(x + 14, y + 22);
+  else ctx.lineTo(x + 8 - swing * 0.6, y + 24 + bob);
+  ctx.stroke();
+
+  // Tête
+  ctx.fillStyle = "#f5c9a6";
+  ctx.beginPath();
+  ctx.arc(x, y + 8 + bob, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cheveux (brun, queue de cheval)
+  ctx.fillStyle = "#5a3825";
+  ctx.beginPath();
+  ctx.arc(x, y + 6 + bob, 7.5, Math.PI, 0);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x - 6, y + 6 + bob);
+  ctx.quadraticCurveTo(x - 14, y + 8 + bob, x - 11, y + 14 + bob + swing * 0.2);
+  ctx.lineTo(x - 7, y + 10 + bob);
+  ctx.fill();
+
+  // Yeux
+  ctx.fillStyle = "#222";
+  ctx.fillRect(x + 1, y + 8 + bob, 2, 2);
+}
+
+function drawFlag(f) {
+  ctx.fillStyle = "#444";
+  ctx.fillRect(f.x, f.y, 3, f.h);
+  ctx.fillStyle = "#e0191f";
+  ctx.beginPath();
+  ctx.moveTo(f.x + 3, f.y);
+  ctx.lineTo(f.x + 3 + 18, f.y + 8);
+  ctx.lineTo(f.x + 3, f.y + 16);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawCoffee(c) {
+  ctx.fillStyle = "#6f4e37";
+  ctx.fillRect(c.x, c.y + 6, c.w - 6, c.h - 6);
+  ctx.beginPath();
+  ctx.arc(c.x + c.w - 6, c.y + 14, 4, -Math.PI / 2, Math.PI / 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#6f4e37";
+  ctx.stroke();
+  ctx.strokeStyle = "#999";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(c.x + 5, c.y + 3);
+  ctx.quadraticCurveTo(c.x + 2, c.y - 2, c.x + 6, c.y - 6);
+  ctx.stroke();
+}
+
+function updateWon() {
+  frame++;
+  man.frame++;
+
+  // La fille finit son saut et atterrit
+  if (!player.onGround) {
+    player.vy += GRAVITY;
+    player.y += player.vy;
+    if (player.y >= GROUND - player.h) {
+      player.y = GROUND - player.h;
+      player.vy = 0;
+      player.onGround = true;
+    }
+  }
+
+  if (man.phase === "walk") {
+    // Ils avancent ensemble vers le café
+    player.x += 2.2;
+    man.x = player.x - 30;
+    if (player.x + 15 >= CAFE.x + 62) {
+      man.phase = "enter";
+      man.timer = 0;
+    }
+  } else if (man.phase === "enter") {
+    // Ils sont entrés dans le café, le texte apparaît
+    man.timer++;
+    if (man.timer === 25) {
+      bubbleShown = true;
+      document.getElementById("message").style.display = "block";
+    }
+  }
+}
+
+function drawCafe() {
+  const x = CAFE.x, w = CAFE.w;
+
+  // Façade en brique terracotta
+  ctx.fillStyle = "#b5573b";
+  ctx.fillRect(x, 120, w, GROUND - 120);
+
+  // Corniche sombre
+  ctx.fillStyle = "#3d2b22";
+  ctx.fillRect(x - 6, 110, w + 12, 12);
+
+  // Auvent turquoise à rayures
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i % 2 === 0 ? "#2a9d8f" : "#f4f1ea";
+    ctx.fillRect(x + i * (w / 5), 122, w / 5, 22);
+  }
+
+  // Enseigne
+  ctx.fillStyle = "#f4f1ea";
+  ctx.fillRect(x + 30, 156, w - 60, 26);
+  ctx.fillStyle = "#3d2b22";
+  ctx.font = "bold 15px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("APOLLO", x + w / 2, 174);
+
+  // Vitrines éclairées
+  ctx.fillStyle = "#ffe7b0";
+  ctx.fillRect(x + 14, 196, 48, 50);
+  ctx.fillRect(x + w - 62, 196, 48, 50);
+  ctx.strokeStyle = "#3d2b22";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x + 14, 196, 48, 50);
+  ctx.strokeRect(x + w - 62, 196, 48, 50);
+
+  // Pots de plantes devant les vitrines
+  ctx.fillStyle = "#3a7d44";
+  ctx.beginPath(); ctx.arc(x + 20, GROUND - 14, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + w - 18, GROUND - 14, 7, 0, Math.PI * 2); ctx.fill();
+
+  // Porte au centre
+  ctx.fillStyle = "#3d2b22";
+  ctx.fillRect(x + 62, GROUND - 74, 36, 74);
+  ctx.fillStyle = "#f5c97a";
+  ctx.beginPath();
+  ctx.arc(x + 92, GROUND - 36, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawMan() {
+  const x = man.x;
+  const feet = GROUND;
+  const swing = man.walking ? Math.sin(man.frame * 0.3) * 7 : 0;
+  const bob = man.walking ? Math.abs(Math.sin(man.frame * 0.3)) * -2 : 0;
+
+  ctx.lineCap = "round";
+
+  // Jambes
+  ctx.strokeStyle = "#111";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(x - 4, feet - 22 + bob);
+  ctx.lineTo(x - 4 - swing, feet - 1);
+  ctx.moveTo(x + 4, feet - 22 + bob);
+  ctx.lineTo(x + 4 + swing, feet - 1);
+  ctx.stroke();
+
+  // Chaussures
+  ctx.fillStyle = "#000";
+  ctx.fillRect(x - 8 - swing, feet - 2, 8, 3);
+  ctx.fillRect(x + swing, feet - 2, 8, 3);
+
+  // Chemise bleue
+  ctx.fillStyle = "#111";
+  ctx.fillRect(x - 9, feet - 46 + bob, 18, 26);
+
+  // Bras
+  ctx.strokeStyle = "#d9a77f";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(x - 8, feet - 42 + bob);
+  if (man.holding) ctx.lineTo(x - 14, feet - 18);
+  else ctx.lineTo(x - 11 + swing * 0.6, feet - 24 + bob);
+  ctx.moveTo(x + 8, feet - 42 + bob);
+  ctx.lineTo(x + 11 - swing * 0.6, feet - 24 + bob);
+  ctx.stroke();
+
+  // Tête
+  ctx.fillStyle = "#d9a77f";
+  ctx.beginPath();
+  ctx.arc(x, feet - 54 + bob, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Cheveux courts
+  ctx.fillStyle = "#2a2a2a";
+  ctx.beginPath();
+  ctx.arc(x, feet - 56 + bob, 8.5, Math.PI, 0);
+  ctx.fill();
+
+  // Yeux
+  ctx.fillStyle = "#000";
+  ctx.fillRect(x + 2, feet - 54 + bob, 2, 2);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#333";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND + 1);
+  ctx.lineTo(canvas.width, GROUND + 1);
+  ctx.stroke();
+
+  if (state === "won" || state === "wrapping") drawCafe();
+  // Clignotement pendant l'invulnérabilité après un red flag
+  const hidden = man && man.phase === "enter";
+  if (!hidden && !(invuln > 0 && Math.floor(invuln / 5) % 2 === 0)) drawPlayer();
+  if (man && !hidden) {
+    drawMan();
+    if (man.holding) {
+      ctx.fillStyle = "#f5c9a6";
+      ctx.beginPath();
+      ctx.arc(player.x + 29, GROUND - 18, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  for (const f of flags) drawFlag(f);
+  for (const c of coffees) drawCoffee(c);
+
+  ctx.fillStyle = "#333";
+  ctx.font = "bold 20px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText("❤ x " + lives + "   ☕ x " + cups, 16, 30);
+  ctx.textAlign = "right";
+  ctx.fillText(String(score).padStart(5, "0") + "  HI " + String(best).padStart(5, "0"), canvas.width - 16, 30);
+
+  if (state === "ready") {
+    ctx.textAlign = "center";
+    ctx.font = "bold 24px system-ui, sans-serif";
+    ctx.fillText("Appuie pour commencer", canvas.width / 2, 120);
+  }
+  if (state === "over") {
+    ctx.textAlign = "center";
+    ctx.font = "bold 28px system-ui, sans-serif";
+    ctx.fillText("Red flag ! Game over", canvas.width / 2, 120);
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Appuie pour rejouer", canvas.width / 2, 150);
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
+});
+canvas.addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+
+document.getElementById("replayBtn").addEventListener("click", () => {
+  reset();
+});
+
+document.getElementById("sendBtn").addEventListener("click", () => {
+  const name = document.getElementById("hingeName").value.trim();
+  const thanks = document.getElementById("thanks");
+  if (!name) {
+    thanks.textContent = "Entre ton nom Hinge pour valider !";
+    return;
+  }
+  thanks.textContent = "Merci " + name + " ! Like bien mon profil et ajoute mon Instagram.";
+});
+
+document.getElementById("goBtn").addEventListener("click", () => {
+  if (state !== "ready") return;
+  document.getElementById("intro").style.display = "none";
+  state = "playing";
+});
+
+reset();
+loop();
+</script>
+</body>
+</html>

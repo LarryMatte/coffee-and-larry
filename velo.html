@@ -4,123 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hinge Runner - Vélo</title>
-<style>
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #1d1d2b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: system-ui, sans-serif;
-    color: #fff;
-    user-select: none;
-  }
-  #wrap { text-align: center; }
-  #stage { position: relative; display: inline-block; max-width: 100%; }
-  #message {
-    display: none;
-    position: absolute;
-    z-index: 6;
-    top: 12px;
-    left: 12px;
-    width: 44%;
-    max-width: 380px;
-    box-sizing: border-box;
-    padding: 14px 16px;
-    background: rgba(29, 29, 43, 0.9);
-    border-radius: 12px;
-    text-align: left;
-    line-height: 1.45;
-    font-size: 15px;
-    color: #fff;
-  }
-  #intro {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 80%;
-    max-width: 460px;
-    box-sizing: border-box;
-    padding: 20px 22px;
-    background: rgba(29, 29, 43, 0.92);
-    border-radius: 14px;
-    color: #fff;
-    text-align: center;
-    line-height: 1.5;
-    z-index: 6;
-  }
-  #intro h2 { margin: 0 0 8px; color: #ffd166; font-size: 22px; }
-  #intro button {
-    margin-top: 12px;
-    padding: 12px 44px;
-    border: none;
-    border-radius: 10px;
-    background: #e4572e;
-    color: #fff;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  #message h2 { margin: 0 0 8px; color: #ffd166; font-size: 20px; }
-  #message input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 8px 10px;
-    margin-top: 6px;
-    border: none;
-    border-radius: 6px;
-    font-size: 15px;
-  }
-  #message button {
-    margin-top: 8px;
-    padding: 8px 14px;
-    border: none;
-    border-radius: 6px;
-    background: #e4572e;
-    color: #fff;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  #message #replayBtn { background: #555; margin-left: 6px; }
-  #message #thanks { color: #9be7b5; min-height: 1.4em; margin: 8px 0 0; }
-  /* Adaptation téléphone */
-  html, body { overscroll-behavior: none; }
-  canvas { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
-  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  @media (max-width: 600px) {
-    body { padding: 8px; }
-    #info { font-size: 14px; margin-top: 8px; }
-    #intro { width: 92%; padding: 14px; }
-    #intro h2 { font-size: 18px; }
-    #intro p { font-size: 14px; margin: 6px 0; }
-    #intro button { padding: 12px 36px; font-size: 17px; }
-    #message { width: 62%; max-width: none; top: 6px; left: 6px; padding: 10px 12px; font-size: 13px; }
-    #message h2 { font-size: 15px; margin-bottom: 4px; }
-    #message input, #message button { font-size: 15px; }
-  }
-  @media (max-width: 600px) {
-    #intro { max-width: 520px; }
-    #intro h2 { font-size: 17px; }
-    #intro p { font-size: 13px; margin: 4px 0; }
-  }
-  /* Démonstration : téléphone qui passe en paysage */
-  .rotate-demo { display: block; margin: 6px auto; }
-  .phone {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: turn 2.4s ease-in-out infinite;
-  }
-  @keyframes turn {
-    0%, 25% { transform: rotate(0deg); }
-    60%, 100% { transform: rotate(90deg); }
-  }
-  #intro .tip { color: #ffd166; font-weight: bold; margin: 4px 0 0; }
-  @media (max-width: 600px) {
-    .rotate-demo { width: 70px; }
-  }
-</style>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div id="wrap">
@@ -130,7 +14,7 @@
       <h2>Ta mission</h2>
       <p>Attrape <strong>10 cafés</strong> ☕ en chemin et évite les <strong>red flags</strong> 🚩.</p>
       <p>Tu as <strong>3 vies</strong> : chaque red flag en fait perdre une.</p>
-      <p>Touche l'écran pour sauter par-dessus les obstacles. Sur ordinateur, la barre espace marche aussi.</p>
+      <p>Touche l'écran pour sauter par-dessus les obstacles.</p>
       <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
         <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
         <polygon points="98,44 90,38 90,50" fill="#ffd166"/>
@@ -139,13 +23,13 @@
           <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
         </g>
       </svg>
-      <p class="tip">L'expérience est mieux en mode paysage.</p>
+      <p class="tip">Le jeu se joue à la verticale.</p>
       <button id="goBtn">GO</button>
     </div>
     <div id="message">
       <h2>Bravo, tu as attrapé 10 cafés !</h2>
-      <p>Tu as gagné. Pour la suite : entre ton nom utilisé sur Hinge, like mon profil et ajoute mon Instagram.</p>
-      <p>Mon Instagram : <strong>@tonpseudo</strong></p>
+      <p>Pour la suite : entre ton nom utilisé sur Hinge et like mon profil.</p>
+      <p>Mon Instagram : <strong>@larry__matte</strong></p>
       <input id="hingeName" type="text" placeholder="Ton nom sur Hinge" maxlength="40">
       <button id="sendBtn">Valider</button>
       <button id="replayBtn">Rejouer</button>

@@ -1,0 +1,123 @@
+:root {
+/*  --night: #1c1b2b;
+  --night-2: #262540;
+  --caramel: #d9a66a;
+  --caramel-soft: #ecc999;
+  --cream: #f7ecd9;
+  --espresso: #2b1a12;
+  --rose: #d9707a;
+  --ring: rgba(217, 166, 106, .35);*/
+  --night: #fff;
+  --night-2: #f1f1f1;
+  --caramel: #67295f;
+  --caramel-soft: #000;
+  --cream: #333;
+  --espresso: #2b1a12;
+  --rose: #d9707a;
+  --ring: rgba(217, 166, 106, .35);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+:root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+
+html,
+body {
+  background: #fff;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% -10%, #fff 0%, transparent 55%),
+    linear-gradient(180deg, var(--night) 0%, #fff 100%);
+}
+
+a {
+  color: #67295f;
+}
+
+
+/* Intro */
+.intro {
+  color: var(--caramel-soft);
+}
+
+.legend {
+  color: var(--cream);
+}
+
+.option {
+  /*background: linear-gradient(160deg, #e6b57b, #cf9860);*/
+  background: #c7c7e5;
+  color: var(--espresso);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .25);
+}
+
+.option .icon {
+  background: rgba(43, 26, 18, .12);
+}
+
+.option .check {
+  border: 2px solid rgba(43, 26, 18, .35);
+}
+
+.option:has(input:checked) {
+  /*border-color: var(--espresso);*/
+  border-color: #67295f;
+  /*box-shadow: 0 0 0 4px var(--ring), 0 14px 30px rgba(0, 0, 0, .35);*/
+  /*background: linear-gradient(160deg, #f0c58f, #d9a066);*/
+  background: #c7c7e5;
+}
+
+.option:has(input:checked) .check {
+  background: #67295f;
+  /*border-color: var(--espresso);*/
+  color: #fff;
+}
+
+.option:focus-within {
+  outline: 2px solid #67295f;
+}
+
+/* Rappel red flags */
+.note {
+  background: rgba(217, 112, 122, .1);
+  border: 1px solid rgba(217, 112, 122, .3);
+  color: var(--cream);
+}
+
+
+.cta {
+  /*background: linear-gradient(135deg, var(--caramel-soft), var(--caramel));*/
+  background: #67295f;
+  /*color: var(--espresso);*/
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(217, 166, 106, .35);
+}
+
+.cta:hover {
+  box-shadow: 0 16px 34px rgba(217, 166, 106, .45);
+}
+
+
+.instruction {
+  background: #c7c7e5;
+
+}
+
+
+
+
+@media (orientation: landscape) and (max-width: 900px) {
+  #portrait-only {
+    color: #ffd166;
+  }
+}

@@ -1,0 +1,209 @@
+:root {
+  --night: #1c1b2b;
+  --night-2: #262540;
+  --caramel: #d9a66a;
+  --caramel-soft: #ecc999;
+  --cream: #f7ecd9;
+  --espresso: #2b1a12;
+  --rose: #d9707a;
+  --ring: rgba(217, 166, 106, .35);
+  font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+h2 {
+  color: var(--cream);
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 1rem 0 0.5rem;
+}
+
+ul {
+  margin: 0 0 1.5rem 1.5rem;
+  padding: 0;
+}
+
+a {
+  color: #fff;
+}
+
+
+.cta {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  padding: 17px 20px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--caramel-soft), var(--caramel));
+  color: var(--espresso);
+  font: 700 17px/1 "DM Sans", system-ui, sans-serif;
+  letter-spacing: .01em;
+  box-shadow: 0 12px 28px rgba(217, 166, 106, .35);
+  transition: transform .15s ease, box-shadow .2s ease, opacity .2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 34px rgba(217, 166, 106, .45);
+}
+
+.cta:active {
+  transform: scale(.98);
+}
+
+.cta:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.cta .arrow {
+  transition: transform .2s ease;
+}
+
+.cta:not(:disabled):hover .arrow {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/*--  --*/
+#wrap {
+
+}
+
+#stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+
+/* Adaptation téléphone */
+
+canvas {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* Démonstration : téléphone qui passe en paysage */
+.rotate-demo {
+  display: block;
+  margin: 6px auto;
+}
+
+.phone {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: turn 2.4s ease-in-out infinite;
+}
+
+@keyframes turn {
+
+  0%,
+  25% {
+    transform: rotate(90deg);
+  }
+
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+
+
+@media (max-width: 600px) {
+  .rotate-demo {
+    width: 70px;
+  }
+}
+
+/* Page d'accueil */
+#error {
+  color: #ff9b9b;
+  min-height: 1.4em;
+  margin: 10px 0 0;
+  text-align: center;
+}
+
+/* Jeu à la verticale, pleine largeur de l'écran du téléphone */
+#portrait-only {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  #wrap {
+    width: 100%;
+  }
+
+  #stage {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 900px) {
+  #wrap {
+    display: none;
+  }
+
+  #portrait-only {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 20px;
+    color: #ffd166;
+  }
+}

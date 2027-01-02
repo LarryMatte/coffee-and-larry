@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coffee n’ Larry</title>
+  <meta name="claude:search" content="Page d'accueil mobile de Coffee n’ Larry pour planifier un premier rendez-vous café. Choix entre une marche avec café à la main ou une balade à vélo avec un arrêt café, avec un bouton pour commencer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/home.css">
+  <!-- <link rel="stylesheet" href="css/hinge.css"> -->
+</head>
+<body>
+  <main class="main">
+
+    <img src="logo.png" class="logo" alt="Coffee n' Larry logo">
+
+    <p class="intro">On planifie notre première date ?</p>
+    <p class="step">Étape 1 sur 2</p>
+    
+    <form id="dateForm" class="form">
+      <fieldset>
+        <legend class="legend">Quelle est ta préférence?</legend>
+        <div class="options">
+          <label class="option">
+            <input type="radio" name="plan" value="marche" checked="checked">
+            <span class="check" aria-hidden="true">✓</span>
+            <span class="icon" aria-hidden="true">🚶</span>
+            <span>Une marche tranquille, café à la main</span>
+          </label>
+
+          <label class="option">
+            <input type="radio" name="plan" value="velo">
+            <span class="check" aria-hidden="true">✓</span>
+            <span class="icon" aria-hidden="true">🚲</span>
+            <span>Une ride à vélo avec un coffee stop</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <p class="warning">
+        <span aria-hidden="true">🚩</span>
+        <span>Toutefois, il faudra d'abord éviter les red flags. <span aria-hidden="true">😜</span></span>
+      </p>
+
+      <button class="cta" id="go" type="submit">
+        C’est parti !
+        <span class="arrow" aria-hidden="true">→</span>
+      </button>
+    </form>
+  </main>
+
+  <script>
+  // Quand le formulaire est envoyé, on redirige vers la page de l'option cochée
+  document.getElementById("dateForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const choice = document.querySelector('input[name="plan"]:checked');
+    window.location.href = choice.value + ".html";
+  });
+</script>
+</body>
+</html>

@@ -4,44 +4,56 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hinge Runner - Vélo</title>
-<link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/hinge.css">
 </head>
 <body>
 <div id="portrait-only">Tourne ton téléphone à la verticale pour jouer.</div>
 <div id="wrap">
   <div id="stage">
     <canvas id="game" width="800" height="300"></canvas>
-    <div id="intro">
-      <h2>Ta mission</h2>
-      <p>Attrape <strong>10 cafés</strong> ☕ en chemin et évite les <strong>red flags</strong> 🚩.</p>
-      <p>Tu as <strong>3 vies</strong> : chaque red flag en fait perdre une.</p>
-      <p>Touche l'écran pour sauter par-dessus les obstacles. Sur ordinateur, la barre espace marche aussi.</p>
-      <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
-        <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
-        <polygon points="92,42 104,42 98,50" fill="#ffd166"/>
-        <g class="phone">
-          <rect x="45" y="14" width="30" height="52" rx="5" fill="#fbf6ec"/>
-          <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
-        </g>
-      </svg>
-      <p class="tip">Le jeu se joue à la verticale.</p>
-      <button id="goBtn">GO</button>
-    </div>
-    <div id="message">
-      <h2>Bravo, tu as attrapé 10 cafés !</h2>
-      <p>Tu as gagné ! Pour la suite : like mon profil sur Hinge et envoie-moi de quoi te reconnaître.</p>
-      <p>Mon Instagram : <strong>@tonpseudo</strong></p>
-      <input id="hingeName" type="text" placeholder="Ton nom sur Hinge" maxlength="40">
-      <input id="instaName" type="text" placeholder="Ton Instagram (optionnel)" maxlength="60">
-      <label class="file-label">Une photo de ton profil Hinge (optionnel)
-        <input id="photo" type="file" accept="image/*">
-      </label>
-      <button id="sendBtn">Envoyer</button>
-      <button id="replayBtn">Rejouer</button>
-      <p id="thanks"></p>
+    <div id="intro" class="instruction">
+        <section>
+          <p class="intro">Voyons si notre date pourra bien se dérouler. 😉</p>
+
+          <h2>Règles</h2>
+          <ul>
+            <li>☕ Attrape <strong>10 cafés</strong> </li>
+            <li>🚩 Évite les <strong>red flags</strong> </li>
+            <li>❤️ x <strong>3</strong>: chaque red flag en fait perdre un.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Comment jouer ?</h2>
+          <p class="touche">Touche l'écran pour sauter et attraper les cafés ☕ et éviter les red flags 🚩.</p>
+        </section>
+        
+        <p class="tip">Note: utilise ton téléphone à la verticale.</p>
+        <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
+          <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="92,42 104,42 98,50" fill="#ffd166"/>
+          <g class="phone">
+            <rect x="45" y="14" width="30" height="52" rx="5" fill="#fbf6ec"/>
+            <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
+          </g>
+        </svg>
+
+        <button id="goBtn" class="cta">GO</button>
+      </div>
+    <div id="message" class="instruction">
+        <h2>Bravo, tu as attrapé 10 cafés !</h2>
+        <p>Pour la suite</p>
+        <ul>
+          <li>like mon profile sur Hinge</li>
+          <li>Instagram: <a href="http://www.instagram.com/larry__matte">@larry__matte</a></li>
+        </ul>
+        <button id="replayBtn" class="cta">Rejouer</button>
+      </div>="thanks"></p>
     </div>
   </div>
-  <div id="info">Touche l'écran pour sauter.</div>
 </div>
 
 <script>
@@ -577,58 +589,6 @@ document.getElementById("replayBtn").addEventListener("click", () => {
   reset();
 });
 
-// Adresse qui reçoit les envois (à remplacer par la tienne)
-const MY_EMAIL = "doe.jason19@gmail.com";
-// Adresse du script Google Apps Script (voir envoi-apps-script.gs), pour recevoir aussi la photo.
-// Si vide, le message s'ouvre dans l'application mail du joueur.
-const EMAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbyMOOjR-S4PSTGBoqmW4a1vP0PSJxZRESr4d6blBaMrnDeB6SVijr13t61z-EdvrRBq/exec";
-
-document.getElementById("sendBtn").addEventListener("click", async () => {
-  const name = document.getElementById("hingeName").value.trim();
-  const insta = document.getElementById("instaName").value.trim();
-  const photo = document.getElementById("photo").files[0];
-  const thanks = document.getElementById("thanks");
-  const sendBtn = document.getElementById("sendBtn");
-
-  if (!name && !insta && !photo) {
-    thanks.textContent = "Ajoute au moins ton nom Hinge, ta photo ou ton Instagram.";
-    return;
-  }
-
-  if (EMAIL_ENDPOINT) {
-    const readPhoto = file => new Promise((resolve, reject) => {
-      if (!file) return resolve(null);
-      const reader = new FileReader();
-      reader.onload = () => resolve({ name: file.name, type: file.type, base64: reader.result.split(",")[1] });
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-    thanks.textContent = "Envoi en cours...";
-    sendBtn.disabled = true;
-    try {
-      const payload = { nom: name, insta: insta, photo: await readPhoto(photo) };
-      // Google Apps Script ne renvoie pas de réponse lisible depuis le navigateur : on considère l'envoi réussi si la requête part
-      await fetch(EMAIL_ENDPOINT, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
-      });
-      thanks.textContent = "Merci ! C'est envoyé.";
-    } catch (err) {
-      thanks.textContent = "Oups, l'envoi a échoué. Réessaie.";
-      sendBtn.disabled = false;
-    }
-  } else {
-    const subject = encodeURIComponent("Hinge - nouveau joueur");
-    const body = encodeURIComponent(
-      "Nom Hinge : " + name + "\nInstagram : " + insta +
-      "\n\n(Joins ta photo de profil Hinge si tu en as une.)"
-    );
-    window.location.href = "mailto:" + MY_EMAIL + "?subject=" + subject + "&body=" + body;
-    thanks.textContent = "Ton application mail s'ouvre. Joins ta photo si tu en as une.";
-  }
-});
 
 document.getElementById("goBtn").addEventListener("click", () => {
   if (state !== "ready") return;

@@ -1,95 +1,108 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hinge Runner</title>
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hinge Runner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/game.css">
+  <!-- <link rel="stylesheet" href="css/hinge.css"> -->
 </head>
 <body>
-<div id="portrait-only">Tourne ton téléphone à la verticale pour jouer.</div>
-<div id="wrap">
-  <div id="stage">
-    <canvas id="game" width="800" height="300"></canvas>
-    <div id="intro">
-      <h2>Ta mission</h2>
-      <p>Attrape <strong>10 cafés</strong> ☕ en chemin et évite les <strong>red flags</strong> 🚩.</p>
-      <p>Tu as <strong>3 vies</strong> : chaque red flag en fait perdre une.</p>
-      <p>Touche l'écran pour sauter par-dessus les obstacles. Sur ordinateur, la barre espace marche aussi.</p>
-      <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
-        <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
-        <polygon points="92,42 104,42 98,50" fill="#ffd166"/>
-        <g class="phone">
-          <rect x="45" y="14" width="30" height="52" rx="5" fill="#fbf6ec"/>
-          <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
-        </g>
-      </svg>
-      <p class="tip">Le jeu se joue à la verticale.</p>
-      <button id="goBtn">GO</button>
-    </div>
-    <div id="message">
-      <h2>Bravo, tu as attrapé 10 cafés !</h2>
-      <p>Pour la suite : like mon profil sur Hinge et envoie-moi de quoi te reconnaître.</p>
-      <input id="hingeName" type="text" placeholder="Ton nom sur Hinge" maxlength="40">
-      <label class="file-label">Une photo de ton profil Hinge pour te reconnaitre plus facilement
-        <input id="photo" type="file" accept="image/*">
-      </label>
-      <p>Mon Instagram : <a href="http://www.instagram.com/larry__matte" target="_blank">@larry__matte</a></p>
-      <button id="sendBtn">Envoyer</button>
-      <button id="replayBtn">Rejouer</button>
-      <p id="thanks"></p>
+  <div id="portrait-only">Tourne ton téléphone à la verticale pour jouer.</div>
+  <div id="wrap">
+    <div id="stage">
+      <canvas id="game" width="800" height="300"></canvas>
+      <div id="intro" class="instruction">
+        <section>
+          <p class="intro">Voyons si notre date pourra bien se dérouler. 😉</p>
+
+          <h2>Règles</h2>
+          <ul>
+            <li>☕ Attrape <strong>10 cafés</strong> </li>
+            <li>🚩 Évite les <strong>red flags</strong> </li>
+            <li>❤️ x <strong>3</strong>: chaque red flag en fait perdre un.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Comment jouer ?</h2>
+          <p class="touche">Touche l'écran pour sauter et attraper les cafés ☕ et éviter les red flags 🚩.</p>
+        </section>
+        
+        <p class="tip">Note: utilise ton téléphone à la verticale.</p>
+        <svg class="rotate-demo" viewBox="0 0 120 80" width="96" aria-hidden="true">
+          <path d="M 22 44 A 38 38 0 0 1 98 44" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="92,42 104,42 98,50" fill="#ffd166"/>
+          <g class="phone">
+            <rect x="45" y="14" width="30" height="52" rx="5" fill="#fbf6ec"/>
+            <rect x="49" y="20" width="22" height="36" rx="2" fill="#e4572e"/>
+          </g>
+        </svg>
+
+        <button id="goBtn" class="cta">GO</button>
+      </div>
+
+      <div id="message" class="instruction">
+        <h2>Bravo, tu as attrapé 10 cafés !</h2>
+        <p>Pour la suite</p>
+        <ul>
+          <li>like mon profile sur Hinge</li>
+          <li>Instagram: <a href="http://www.instagram.com/larry__matte">@larry__matte</a></li>
+        </ul>
+        <button id="replayBtn" class="cta">Rejouer</button>
+      </div>
     </div>
   </div>
-  <div id="info">Touche l'écran pour sauter.</div>
-</div>
 
-<script>
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
 
-let GROUND = 250;
-const GRAVITY = 0.6;
-const JUMP = -12;
-const CAFE = { x: 630, w: 160 };
-let worldW = 800, worldH = 300, CS = 1, SPEED_K = 1, DPR = 1, HUD_Y = 30;
+    let GROUND = 250;
+    const GRAVITY = 0.6;
+    const JUMP = -12;
+    const CAFE = { x: 630, w: 160 };
+    let worldW = 800, worldH = 300, CS = 1, SPEED_K = 1, DPR = 1, HUD_Y = 30;
 
-let player, flags, coffees, score, cups, lives, invuln, speed, frame, state, best = 0;
-let man = null, bubbleShown = false;
-let wrapTimer = 0;
+    let player, flags, coffees, score, cups, lives, invuln, speed, frame, state, best = 0;
+    let man = null, bubbleShown = false;
+    let wrapTimer = 0;
 
-function reset() {
-  player = { x: 60, y: GROUND - 40, w: 30, h: 40, vy: 0, onGround: true };
-  flags = [];
-  coffees = [];
-  score = 0;
-  cups = 0;
-  lives = 3;
-  invuln = 0;
-  man = null;
-  bubbleShown = false;
-  document.getElementById("message").style.display = "none";
-  document.getElementById("intro").style.display = "block";
-  speed = 6;
-  frame = 0;
-  state = "ready";
-  man = { x: player.x - 30, frame: 0, walking: true, holding: false, phase: "play", timer: 0 };
-}
+    function reset() {
+      player = { x: 60, y: GROUND - 40, w: 30, h: 40, vy: 0, onGround: true };
+      flags = [];
+      coffees = [];
+      score = 0;
+      cups = 0;
+      lives = 3;
+      invuln = 0;
+      man = null;
+      bubbleShown = false;
+      document.getElementById("message").style.display = "none";
+      document.getElementById("intro").style.display = "block";
+      speed = 6;
+      frame = 0;
+      state = "ready";
+      man = { x: player.x - 30, frame: 0, walking: true, holding: false, phase: "play", timer: 0 };
+    }
 
-function jump() {
-  if (state === "ready") return;
-  if (state === "over") { reset(); return; }
-  if (player.onGround) {
-    player.vy = JUMP;
-    player.onGround = false;
-  }
-}
+    function jump() {
+      if (state === "ready") return;
+      if (state === "over") { reset(); return; }
+      if (player.onGround) {
+        player.vy = JUMP;
+        player.onGround = false;
+      }
+    }
 
-function spawnFlag() {
-  const h = 40 + Math.random() * 25;
-  flags.push({ x: worldW, y: GROUND - h, w: 22, h });
-}
+    function spawnFlag() {
+      const h = 40 + Math.random() * 25;
+      flags.push({ x: worldW, y: GROUND - h, w: 22, h });
+    }
 
-function spawnCoffee() {
+    function spawnCoffee() {
   // Cafés nettement au-dessus de la hauteur des red flags
   const centerHeight = 115 + Math.random() * 30;
   const y = GROUND - centerHeight - 12;
@@ -127,71 +140,71 @@ function updateWrapping() {
   man.walking = k > 0.05;
   if (!player.onGround) applyGravity();
   for (const f of flags) f.x -= speed * k;
-  for (const c of coffees) c.x -= speed * k;
-  flags = flags.filter(f => f.x + f.w > 0);
-  coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
+    for (const c of coffees) c.x -= speed * k;
+      flags = flags.filter(f => f.x + f.w > 0);
+    coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
 
-  if (wrapTimer >= 50) {
-    flags = [];
-    coffees = [];
-    state = "won";
-    man.phase = "walk";
-    man.walking = true;
-  }
-}
-
-function update() {
-  if (state === "won") { updateWon(); return; }
-  if (state === "wrapping") { updateWrapping(); return; }
-  if (state !== "playing") return;
-  frame++;
-  man.frame++;
-  speed = (6 + frame / 800) * SPEED_K;
-
-  applyGravity();
-
-  if (frame % Math.max(60, 110 - Math.floor(frame / 100)) === 0) spawnFlag();
-  if (frame % 75 === 0 && Math.random() < 0.7) spawnCoffee();
-
-  for (const f of flags) f.x -= speed;
-  for (const c of coffees) c.x -= speed;
-  flags = flags.filter(f => f.x + f.w > 0);
-  coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
-
-  for (const c of coffees) {
-    if (collide(playerBox(), c)) {
-      c.taken = true;
-      cups++;
-      score += 10;
+    if (wrapTimer >= 50) {
+      flags = [];
+      coffees = [];
+      state = "won";
+      man.phase = "walk";
+      man.walking = true;
     }
   }
 
-  if (cups >= 10) {
-    state = "wrapping";
-    coffees = coffees.filter(c => !c.taken);
-    wrapTimer = 0;
-    best = Math.max(best, score);
-    return;
-  }
+  function update() {
+    if (state === "won") { updateWon(); return; }
+    if (state === "wrapping") { updateWrapping(); return; }
+    if (state !== "playing") return;
+    frame++;
+    man.frame++;
+    speed = (6 + frame / 800) * SPEED_K;
 
-  if (invuln > 0) invuln--;
-  for (const f of flags) {
-    if (invuln === 0 && collide(playerBox(), f)) {
-      lives--;
-      invuln = 90;
-      f.taken = true;
-      if (lives <= 0) {
-        state = "over";
-        best = Math.max(best, score);
+    applyGravity();
+
+    if (frame % Math.max(60, 110 - Math.floor(frame / 100)) === 0) spawnFlag();
+    if (frame % 75 === 0 && Math.random() < 0.7) spawnCoffee();
+
+    for (const f of flags) f.x -= speed;
+      for (const c of coffees) c.x -= speed;
+        flags = flags.filter(f => f.x + f.w > 0);
+      coffees = coffees.filter(c => c.x + c.w > 0 && !c.taken);
+
+      for (const c of coffees) {
+        if (collide(playerBox(), c)) {
+          c.taken = true;
+          cups++;
+          score += 10;
+        }
       }
+
+      if (cups >= 10) {
+        state = "wrapping";
+        coffees = coffees.filter(c => !c.taken);
+        wrapTimer = 0;
+        best = Math.max(best, score);
+        return;
+      }
+
+      if (invuln > 0) invuln--;
+      for (const f of flags) {
+        if (invuln === 0 && collide(playerBox(), f)) {
+          lives--;
+          invuln = 90;
+          f.taken = true;
+          if (lives <= 0) {
+            state = "over";
+            best = Math.max(best, score);
+          }
+        }
+      }
+      flags = flags.filter(f => !f.taken);
+
+      if (frame % 6 === 0) score++;
     }
-  }
-  flags = flags.filter(f => !f.taken);
 
-  if (frame % 6 === 0) score++;
-}
-
-function drawPlayer() {
+    function drawPlayer() {
   // Même construction que le bonhomme (mêmes proportions), en version fille
   const x = player.x + player.w / 2;
   const feet = player.y + 40;
@@ -503,89 +516,36 @@ function draw() {
   }
 
   for (const f of flags) drawFlag(f);
-  for (const c of coffees) if (!c.taken) drawCoffee(c);
+    for (const c of coffees) if (!c.taken) drawCoffee(c);
 
-  drawPill("❤ x " + lives + "   ☕ x " + cups, 16, HUD_Y, "bold 20px system-ui, sans-serif", "left");
-  drawPill(String(score).padStart(5, "0") + "  HI " + String(best).padStart(5, "0"), worldW - 16, HUD_Y, "bold 20px system-ui, sans-serif", "right");
+      drawPill("❤ x " + lives + "   ☕ x " + cups, 16, HUD_Y, "bold 20px system-ui, sans-serif", "left");
+    drawPill(String(score).padStart(5, "0") + "  HI " + String(best).padStart(5, "0"), worldW - 16, HUD_Y, "bold 20px system-ui, sans-serif", "right");
 
-  if (state === "over") {
-    drawPill("Red flag ! Game over", worldW / 2, 120, "bold 28px system-ui, sans-serif", "center");
-    drawPill("Appuie pour rejouer", worldW / 2, 156, "18px system-ui, sans-serif", "center");
-  }
-}
-
-function loop() {
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-
-document.addEventListener("keydown", e => {
-  if (e.target.tagName === "INPUT") return;
-  if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
-});
-document.addEventListener("pointerdown", e => {
-  if (e.target.closest("button, input, label")) return;
-  e.preventDefault();
-  jump();
-});
-
-document.getElementById("replayBtn").addEventListener("click", () => {
-  reset();
-});
-
-// Adresse qui reçoit les envois (à remplacer par la tienne)
-const MY_EMAIL = "doe.jason19@gmail.com";
-// Adresse du script Google Apps Script (voir envoi-apps-script.gs), pour recevoir aussi la photo.
-// Si vide, le message s'ouvre dans l'application mail du joueur.
-const EMAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbyMOOjR-S4PSTGBoqmW4a1vP0PSJxZRESr4d6blBaMrnDeB6SVijr13t61z-EdvrRBq/exec";
-
-document.getElementById("sendBtn").addEventListener("click", async () => {
-  const name = document.getElementById("hingeName").value.trim();
-  const insta = document.getElementById("instaName").value.trim();
-  const photo = document.getElementById("photo").files[0];
-  const thanks = document.getElementById("thanks");
-  const sendBtn = document.getElementById("sendBtn");
-
-  if (!name && !insta && !photo) {
-    thanks.textContent = "Ajoute au moins ton nom Hinge, ta photo ou ton Instagram.";
-    return;
-  }
-
-  if (EMAIL_ENDPOINT) {
-    const readPhoto = file => new Promise((resolve, reject) => {
-      if (!file) return resolve(null);
-      const reader = new FileReader();
-      reader.onload = () => resolve({ name: file.name, type: file.type, base64: reader.result.split(",")[1] });
-      reader.onerror = () => reject(reader.error);
-      reader.readAsDataURL(file);
-    });
-    thanks.textContent = "Envoi en cours...";
-    sendBtn.disabled = true;
-    try {
-      const payload = { nom: name, insta: insta, photo: await readPhoto(photo) };
-      // Google Apps Script ne renvoie pas de réponse lisible depuis le navigateur : on considère l'envoi réussi si la requête part
-      await fetch(EMAIL_ENDPOINT, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify(payload)
-      });
-      thanks.textContent = "Merci ! C'est envoyé.";
-    } catch (err) {
-      thanks.textContent = "Oups, l'envoi a échoué. Réessaie.";
-      sendBtn.disabled = false;
+    if (state === "over") {
+      drawPill("Red flag ! Game over", worldW / 2, 120, "bold 28px system-ui, sans-serif", "center");
+      drawPill("Appuie pour rejouer", worldW / 2, 156, "18px system-ui, sans-serif", "center");
     }
-  } else {
-    const subject = encodeURIComponent("Hinge - nouveau joueur");
-    const body = encodeURIComponent(
-      "Nom Hinge : " + name + "\nInstagram : " + insta +
-      "\n\n(Joins ta photo de profil Hinge si tu en as une.)"
-    );
-    window.location.href = "mailto:" + MY_EMAIL + "?subject=" + subject + "&body=" + body;
-    thanks.textContent = "Ton application mail s'ouvre. Joins ta photo si tu en as une.";
   }
-});
+
+  function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
+  });
+  document.addEventListener("pointerdown", e => {
+    if (e.target.closest("button, input, label")) return;
+    e.preventDefault();
+    jump();
+  });
+
+  document.getElementById("replayBtn").addEventListener("click", () => {
+    reset();
+  });
 
 document.getElementById("goBtn").addEventListener("click", () => {
   if (state !== "ready") return;
